@@ -11,7 +11,7 @@ const SEGMENTS = [
 export function FeatureBar({ feature, dateFilter, envFilter }) {
   const filtered = feature.testCases.filter((tc) => {
     const dateMatch = dateFilter === 'All' || tc.runDate === dateFilter
-    const envMatch = envFilter === 'All' || tc.environment === envFilter
+    const envMatch = tc.environment === envFilter
     return dateMatch && envMatch
   })
 
@@ -42,7 +42,10 @@ export function FeatureBar({ feature, dateFilter, envFilter }) {
   return (
     <div className="bg-gray-800 rounded-lg border border-gray-700 p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="font-semibold text-gray-200">{feature.name}</h3>
+        <h3 className="font-semibold text-gray-200">
+          {feature.name}
+          <span className="ml-2 text-sm font-normal text-gray-500">({total})</span>
+        </h3>
         <a
           href={feature.pipelineLink}
           target="_blank"

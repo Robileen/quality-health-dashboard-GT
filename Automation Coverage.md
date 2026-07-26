@@ -23,7 +23,7 @@ Two filters at the top of the page scope all summary cards, feature bars, and Pl
 | Filter | Description |
 |--------|-------------|
 | **Nightly Run Date** | Select a specific nightly run date, or `All` to show every run. |
-| **Environment** | Select `SIT`, `UAT`, `PROD`, or `All` to show every environment. |
+| **Environment** | Select `SIT`, `UAT`, or `PROD`. The page defaults to `SIT` on load. |
 
 ### Summary Cards
 
