@@ -5,7 +5,7 @@ export function PleaseCheckSection({ platformName, features, dateFilter, envFilt
     .flatMap((feature) =>
       feature.testCases
         .filter((tc) => {
-          const dateMatch = dateFilter === 'All' || tc.runDate === dateFilter
+          const dateMatch = tc.runDate === dateFilter
           const envMatch = tc.environment === envFilter
           return dateMatch && envMatch && tc.status === 'Fail'
         })

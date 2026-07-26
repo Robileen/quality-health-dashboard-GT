@@ -10,7 +10,7 @@ const SEGMENTS = [
 
 export function FeatureBar({ feature, dateFilter, envFilter }) {
   const filtered = feature.testCases.filter((tc) => {
-    const dateMatch = dateFilter === 'All' || tc.runDate === dateFilter
+    const dateMatch = tc.runDate === dateFilter
     const envMatch = tc.environment === envFilter
     return dateMatch && envMatch
   })

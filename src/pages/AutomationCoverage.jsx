@@ -6,7 +6,7 @@ import { PleaseCheckSection } from '../components/PleaseCheckSection'
 
 export function AutomationCoverage() {
   const coverage = sampleData.coverage || { environments: [], runDates: [], platforms: [] }
-  const [dateFilter, setDateFilter] = useState('All')
+  const [dateFilter, setDateFilter] = useState(coverage.runDates[0] || '')
   const [envFilter, setEnvFilter] = useState(coverage.environments[0] || 'SIT')
 
   const filteredPlatforms = useMemo(() => {
@@ -15,7 +15,7 @@ export function AutomationCoverage() {
       features: platform.features.map((feature) => ({
         ...feature,
         testCases: feature.testCases.filter((tc) => {
-          const dateMatch = dateFilter === 'All' || tc.runDate === dateFilter
+          const dateMatch = tc.runDate === dateFilter
           const envMatch = tc.environment === envFilter
           return dateMatch && envMatch
         }),
@@ -64,7 +64,6 @@ export function AutomationCoverage() {
               onChange={(e) => setDateFilter(e.target.value)}
               className="bg-gray-800 border border-gray-700 text-gray-200 rounded px-3 py-2 pr-8 appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="All">All</option>
               {coverage.runDates.map((date) => (
                 <option key={date} value={date}>
                   {date}
