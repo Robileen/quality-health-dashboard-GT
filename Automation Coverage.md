@@ -1,10 +1,10 @@
-# 🤖 Automation Coverage
+# Automation Coverage
 
 ## Overview
 
-The **Automation Coverage** page is a companion view to the [Quality Health Dashboard](Quality%20Health%20Dashboard%20Concept.md). While the Quality Health Dashboard visualises the bugs and root causes for each Epic, the Automation Coverage page focuses on the **test case maturity** of each Epic.
+The **Automation Coverage** page is a companion view to the [Quality Health Dashboard](Quality%20Health%20Dashboard%20Concept.md). While the Quality Health Dashboard visualises bugs and root causes for each Epic, the Automation Coverage page focuses on **test automation health across WEB, MOBILE, and API platforms**.
 
-This page helps engineering teams identify which Epics are well-covered by automated tests and which still rely heavily on manual testing or have gaps that are not covered at all.
+This page helps engineering teams see, for each platform and feature, how test cases are split between automated and manual execution, how many passed or failed, and which failures need triage or bug/RCA follow-up.
 
 ---
 
@@ -16,101 +16,92 @@ The Automation Coverage page is available at:
 http://localhost:5173/automation-coverage
 ```
 
+### Filters
+
+Two filters at the top of the page scope all summary cards, feature bars, and Please Check sections:
+
+| Filter | Description |
+|--------|-------------|
+| **Nightly Run Date** | Select a specific nightly run date, or `All` to show every run. |
+| **Environment** | Select `SIT`, `UAT`, `PROD`, or `All` to show every environment. |
+
 ### Summary Cards
 
-At the top of the page, a set of cards displays the overall test automation health:
+A set of cards displays the overall test automation health for the current filters:
 
 | Card | Description |
 |------|-------------|
-| **Total Test Cases** | Total number of test cases across all Epics. |
-| **Automated** | Number of test cases that are already automated. |
-| **Coverage** | Percentage of all test cases that are automated. |
-| **Not Covered** | Number of test cases that have no coverage. |
+| **Total TCs** | Total number of test cases across all platforms. |
+| **Auto Pass** | Automated test cases that passed. |
+| **Manual Pass** | Manual test cases that passed. |
+| **Failed** | Total failed test cases (automated + manual). |
+| **Not Executed** | Test cases that were not executed. |
 
-### Epic Coverage Bars
+### Platform Sections (WEB / MOBILE / API)
 
-Each Epic is shown with a segmented progress bar that visualises the distribution of test case statuses:
+Each platform has its own section with two columns.
 
-- 🟢 **Automated** — Green segment
-- 🟡 **Manual** — Yellow segment
-- 🔴 **Not Covered** — Red segment
+#### Feature Coverage Bars
 
-The percentage and fraction of automated tests are shown next to each Epic name.
+The left column lists features for that platform. Each feature card shows:
 
-### Coverage Filter
+- **Feature name** (e.g. NoticeBoard, Volunteer Opportunities (VO), Neighbourhood Kakis (NKT), News, Settings).
+- A **segmented horizontal bar** out of 100% with:
+  - **Automated Pass** — neon green (`bg-green-400`)
+  - **Manual Pass** — light green (`bg-green-200`)
+  - **Automated Fail** — neon red (`bg-red-500`)
+  - **Manual Fail** — light red (`bg-red-300`)
+  - **Not Executed** — grey (`bg-gray-600`)
+- A **legend** showing counts for each segment.
+- A **pipeline link** at the right end of the card.
 
-Users can filter Epics by automation coverage level:
+#### Please Check
 
-- **All** — Show all Epics.
-- **High (≥70%)** — Show only Epics with strong automation.
-- **Medium (40-69%)** — Show Epics with moderate automation.
-- **Low (<40%)** — Show Epics that are poorly automated or not covered.
+The right column is a scrollable card that lists all **failed** test cases for that platform and the selected filters.
 
-### Release Filter
+| Failure Type | Details Shown |
+|--------------|---------------|
+| **Automated Fail** | Test case name, feature, triage reason, and a link to the pipeline output. |
+| **Manual Fail** | Test case name, feature, linked bug ticket, RCA, and a link to the Jira / RCA ticket. |
 
-Each test case has a `release` value derived from the Jira **Affected Version / Label** data. Users can filter the page by a specific release to see which Epics and test cases are scoped to that release:
-
-- **All** — Show test cases across all releases.
-- Any specific release (e.g., `Web PROD BETA 1.0.0.0`, `Mobile SIT 1.0`, `Strapi Backend 0.0.3.2`).
-
-When a release is selected:
-- Summary cards update to reflect only the selected release.
-- Epic coverage bars and test case lists show only test cases in that release.
-
-### Test Case Lists
-
-Below the coverage bars, each Epic has a card that lists its individual test cases and their current status:
-
-| Status | Indicator |
-|--------|-----------|
-| Automated | Green checkmark |
-| Manual | Yellow circle |
-| Not Covered | Red cross |
-
-### Nightly Regression Runs
-
-A dedicated section at the bottom of the page shows the results and failure reasons from nightly regression runs:
-
-| Card / Control | Description |
-|---|---|
-| **Total Runs** | Number of nightly regression runs in the selected date range. |
-| **Pass Rate** | Percentage of passing runs. |
-| **Passed** | Count of passing runs. |
-| **Failed** | Count of failing runs. |
-| **Date Range** | Filter for last 7, 14, or 30 days, or all time. |
-| **Failure Category** | Filter failures by category such as `Test Code / Flaky`, `Network / Timeout`, `Auth / Permission`, etc. |
-| **Failure Breakdown** | Bar chart showing how failures are distributed across categories. |
-| **Recent Failures** | Table of recent failed runs with date, feature, epic, category, and **Triage Logs**. |
-
-#### Auto-Categorization and Triage Logs
-
-When a run fails, the UI:
-
-1. **Auto-categorizes** the failure by scanning the `reason` text for known keywords (e.g., `locator` → `Test Code / Flaky`, `timeout` → `Network / Timeout`, `token` → `Auth / Permission`).
-2. Generates a **Triage Logs** column in the `Recent Failures` table. Each row shows how many triage steps are available.
-3. Shows a detailed triage modal when a row is clicked. The modal lists the commands that were run to validate the failure and confirms whether the auto-detected category matches the confirmed category.
-
-This helps engineers quickly see the evidence behind a failure instead of re-investigating from scratch.
+If no failures match the filters, a `No failures for selected filters.` message is shown.
 
 ---
 
 ## Data Model
 
-Automation coverage data lives in `src/data/sampleData.json` under the `testCases` key:
+Automation coverage data lives in `src/data/sampleData.json` under the `coverage` key:
 
 ```json
 {
-  "testCases": {
-    "epics": [
+  "coverage": {
+    "environments": ["SIT", "UAT", "PROD"],
+    "runDates": ["2026-07-24", "2026-07-23"],
+    "platforms": [
       {
-        "id": "COMMPORTAL-0000",
-        "name": "COMMPORTAL-0000 AI Translation of Dynamic Contents",
-        "total": 24,
-        "automated": 16,
-        "testCases": [
-          { "id": "TC-001", "name": "Translate dynamic product names", "status": "Automated" },
-          { "id": "TC-002", "name": "Handle unsupported locales", "status": "Manual" },
-          { "id": "TC-003", "name": "Cache invalidation after content update", "status": "Automated" }
+        "name": "WEB",
+        "pipelineLink": "...",
+        "features": [
+          {
+            "id": "noticeboard",
+            "name": "NoticeBoard",
+            "pipelineLink": "...",
+            "testCases": [
+              {
+                "id": "TC-W-NB-001",
+                "name": "NoticeBoard automated verification 1",
+                "type": "automated",
+                "status": "Pass",
+                "environment": "SIT",
+                "runDate": "2026-07-24",
+                "pipelineOutputLink": "...",
+                "triageReason": "",
+                "bugTicket": null,
+                "bugUrl": null,
+                "rca": null
+              }
+            ]
+          }
         ]
       }
     ]
@@ -118,49 +109,32 @@ Automation coverage data lives in `src/data/sampleData.json` under the `testCase
 }
 ```
 
-Each Epic object contains:
+### Coverage object
 
-- `id` — short Epic identifier
-- `name` — full Epic name
-- `total` — total number of test cases
-- `automated` — number of automated test cases
-- `testCases` — array of individual test cases
+- `environments` — list of environments available in the filter.
+- `runDates` — list of nightly run dates available in the filter.
+- `platforms` — list of platforms. Each platform has a `name`, `pipelineLink`, and an array of `features`.
 
-Each test case has:
+### Feature object
 
-- `id` — test case identifier
-- `name` — human-readable test case title
-- `status` — one of `Automated`, `Manual`, or `Not Covered`
-- `release` — the release / affected version this test case belongs to (e.g., `Web PROD BETA 1.0.0.0`, `Mobile SIT 1.0`, `Strapi Backend 0.0.3.2`)
+- `id` — short feature identifier.
+- `name` — human-readable feature name.
+- `pipelineLink` — URL to the platform/feature pipeline.
+- `testCases` — array of test cases.
 
-Nightly regression data lives under `nightlyRuns`:
+### Test case object
 
-```json
-{
-  "nightlyRuns": {
-    "failureCategories": ["Test Code / Flaky", "Network / Timeout", "Auth / Permission"],
-    "runs": [
-      {
-        "date": "2026-07-24",
-        "feature": "Universal Links",
-        "epic": "COMMPORTAL-0001 DeepLinks",
-        "result": "Fail",
-        "failureCategory": "Test Code / Flaky",
-        "reason": "Locator changed after UI refactor"
-      }
-    ]
-  }
-}
-```
-
-Each run has:
-
-- `date` — the date the nightly run executed
-- `feature` — the core feature under test
-- `epic` — the Epic the feature belongs to
-- `result` — `Pass` or `Fail`
-- `failureCategory` — one of the defined failure categories
-- `reason` — a short description of why the run failed
+- `id` — test case identifier.
+- `name` — human-readable test case title.
+- `type` — `automated` or `manual`.
+- `status` — `Pass`, `Fail`, or `Not Executed`.
+- `environment` — environment the test was run in (`SIT`, `UAT`, `PROD`).
+- `runDate` — nightly run date the test was executed.
+- `pipelineOutputLink` — link to the pipeline output for failed automated cases.
+- `triageReason` — triage reason for failed automated cases.
+- `bugTicket` — linked bug ticket ID for failed manual cases.
+- `bugUrl` — Jira URL for the linked bug.
+- `rca` — root cause analysis for the linked bug.
 
 ---
 
@@ -168,13 +142,14 @@ Each run has:
 
 The Automation Coverage page complements the Quality Health Dashboard by answering a different question:
 
-> **"Are we testing these Epics well enough, and is that testing automated?"**
+> **"Are we testing each platform and feature well enough, and how much of that testing is automated, passing, or failing?"**
 
 By pairing the two pages, teams can:
 
-- Identify Epics with high bug counts and low test coverage.
-- Prioritise automation efforts where manual and missing coverage is highest.
-- Track improvement in test automation maturity over time.
+- Identify platforms and features with high failure counts.
+- Prioritise automation and triage efforts where manual and failed coverage is highest.
+- Quickly link failed automated runs to pipeline outputs for investigation.
+- Trace failed manual test cases to bug tickets and RCAs.
 
 ---
 
@@ -196,4 +171,6 @@ Both pages use the same dark theme, TailwindCSS styling, and React component arc
 - TailwindCSS
 - Lucide React
 
-The page is implemented in `src/pages/AutomationCoverage.jsx` and routed through `src/Router.jsx`.
+The page is implemented in `src/pages/AutomationCoverage.jsx`.
+Reusable components live in `src/components/FeatureBar.jsx` and `src/components/PleaseCheckSection.jsx`.
+Data is generated and stored in `src/data/sampleData.json`.
