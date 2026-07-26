@@ -92,7 +92,12 @@ export function AutomationCoverage() {
 
         {filteredPlatforms.map((platform) => (
           <section key={platform.name} className="mb-12">
-            <h2 className="text-2xl font-bold text-gray-100 mb-4">{platform.name}</h2>
+            <h2 className="text-2xl font-bold text-gray-100 mb-4">
+              {platform.name}
+              <span className="ml-2 text-lg font-normal text-gray-500">
+                ({platform.features.reduce((sum, feature) => sum + feature.testCases.length, 0)})
+              </span>
+            </h2>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
               <div className="lg:col-span-2 space-y-4">
                 {platform.features.map((feature) => (
