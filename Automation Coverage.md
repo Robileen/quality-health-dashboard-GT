@@ -18,7 +18,7 @@ http://localhost:5173/automation-coverage
 
 ### Filters
 
-Two filters at the top of the page scope all summary cards, feature bars, and Please Check sections:
+Two filters at the top of the page scope all summary cards, feature bars, and Please Check sections. Neither filter has an `All` option — the dashboard always renders a single, well-defined slice of data.
 
 | Filter | Description |
 |--------|-------------|
@@ -27,7 +27,7 @@ Two filters at the top of the page scope all summary cards, feature bars, and Pl
 
 ### Summary Cards
 
-A set of cards displays the overall test automation health for the current filters:
+A set of cards displays the overall test automation health for the selected date and environment:
 
 | Card | Description |
 |------|-------------|
@@ -39,13 +39,21 @@ A set of cards displays the overall test automation health for the current filte
 
 ### Platform Sections (WEB / MOBILE / API)
 
-Each platform has its own section with two columns.
+Each platform has its own section. The platform heading shows the filtered total, e.g.:
+
+```
+WEB (120 TCs)
+MOBILE (95 TCs)
+API (80 TCs)
+```
+
+Each platform section is split into two columns.
 
 #### Feature Coverage Bars
 
 The left column lists features for that platform. Each feature card shows:
 
-- **Feature name** (e.g. NoticeBoard, Volunteer Opportunities (VO), Neighbourhood Kakis (NKT), News, Settings).
+- **Feature name and count** (e.g. `NoticeBoard (14 TCs)`).
 - A **segmented horizontal bar** out of 100% with:
   - **Automated Pass** — neon green (`bg-green-400`)
   - **Manual Pass** — light green (`bg-green-200`)
@@ -54,6 +62,8 @@ The left column lists features for that platform. Each feature card shows:
   - **Not Executed** — grey (`bg-gray-600`)
 - A **legend** showing counts for each segment.
 - A **pipeline link** at the right end of the card.
+
+The count and bar are computed for the currently selected date and environment.
 
 #### Please Check
 
@@ -70,13 +80,13 @@ If no failures match the filters, a `No failures for selected filters.` message 
 
 ## Data Model
 
-Automation coverage data lives in `src/data/sampleData.json` under the `coverage` key:
+Automation coverage data lives in `src/data/sampleData.json` under the `coverage` key.
 
 ```json
 {
   "coverage": {
     "environments": ["SIT", "UAT", "PROD"],
-    "runDates": ["2026-07-24", "2026-07-23"],
+    "runDates": ["2026-07-24", "2026-07-23", "2026-07-22"],
     "platforms": [
       {
         "name": "WEB",
@@ -88,13 +98,13 @@ Automation coverage data lives in `src/data/sampleData.json` under the `coverage
             "pipelineLink": "...",
             "testCases": [
               {
-                "id": "TC-W-NB-001",
-                "name": "NoticeBoard automated verification 1",
+                "id": "TC-W-S-NB-D0-001",
+                "name": "NoticeBoard SIT 2026-07-24 automated 1",
                 "type": "automated",
                 "status": "Pass",
                 "environment": "SIT",
                 "runDate": "2026-07-24",
-                "pipelineOutputLink": "...",
+                "pipelineOutputLink": "",
                 "triageReason": "",
                 "bugTicket": null,
                 "bugUrl": null,
@@ -135,6 +145,10 @@ Automation coverage data lives in `src/data/sampleData.json` under the `coverage
 - `bugTicket` — linked bug ticket ID for failed manual cases.
 - `bugUrl` — Jira URL for the linked bug.
 - `rca` — root cause analysis for the linked bug.
+
+### Dummy data generation
+
+The sample data is generated so that each feature has its own test cases for every `environment` × `runDate` combination. The number of test cases per feature grows with newer dates, ranging from `8` on the oldest date to `20` on the latest date. This gives each environment its own independent metadata and makes the dashboard feel like a real, growing test suite.
 
 ---
 
