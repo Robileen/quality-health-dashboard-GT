@@ -44,7 +44,7 @@ export function FeatureBar({ feature, dateFilter, envFilter }) {
       <div className="flex items-center justify-between">
         <h3 className="font-semibold text-gray-200">
           {feature.name}
-          <span className="ml-2 text-sm font-normal text-gray-500">({total})</span>
+          <span className="ml-2 text-sm font-normal text-gray-500">({total} TCs)</span>
         </h3>
         <a
           href={feature.pipelineLink}

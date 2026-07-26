@@ -95,7 +95,7 @@ export function AutomationCoverage() {
             <h2 className="text-2xl font-bold text-gray-100 mb-4">
               {platform.name}
               <span className="ml-2 text-lg font-normal text-gray-500">
-                ({platform.features.reduce((sum, feature) => sum + feature.testCases.length, 0)})
+                ({platform.features.reduce((sum, feature) => sum + feature.testCases.length, 0)} TCs)
               </span>
             </h2>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
