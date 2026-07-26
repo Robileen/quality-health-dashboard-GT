@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { SummaryCards } from './components/SummaryCards'
 import { RcaLegend } from './components/RcaLegend'
 import { EpicRow } from './components/EpicRow'
@@ -9,24 +9,42 @@ import { PrioritySort, sortBugs } from './components/PrioritySort'
 import { TileTooltip } from './components/TileTooltip'
 import sampleData from './data/sampleData.json'
 
+const environmentOptions = [...new Set(sampleData.bugs.map((bug) => bug.environment))]
+const defaultEnvironment = environmentOptions[0]
+const defaultAffectedVersion =
+  (sampleData.bugs.find((bug) => bug.environment === defaultEnvironment) || {}).affectedVersion || ''
+
 function App() {
-  const [environmentFilter, setEnvironmentFilter] = useState('All')
-  const [affectedVersionFilter, setAffectedVersionFilter] = useState('All')
+  const [environmentFilter, setEnvironmentFilter] = useState(defaultEnvironment)
+  const [affectedVersionFilter, setAffectedVersionFilter] = useState(defaultAffectedVersion)
   const [sortBy, setSortBy] = useState('default')
   const [selectedBug, setSelectedBug] = useState(null)
   const [hoveredBug, setHoveredBug] = useState(null)
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 })
 
+  const affectedVersionOptions = useMemo(() => {
+    return [
+      ...new Set(
+        sampleData.bugs
+          .filter((bug) => bug.environment === environmentFilter)
+          .map((bug) => bug.affectedVersion)
+      ),
+    ]
+  }, [environmentFilter])
+
+  useEffect(() => {
+    if (
+      affectedVersionOptions.length > 0 &&
+      !affectedVersionOptions.includes(affectedVersionFilter)
+    ) {
+      setAffectedVersionFilter(affectedVersionOptions[0])
+    }
+  }, [affectedVersionFilter, affectedVersionOptions, environmentFilter])
+
   const filteredBugs = useMemo(() => {
-    let bugs = sampleData.bugs
-    
-    if (environmentFilter !== 'All') {
-      bugs = bugs.filter(bug => bug.environment === environmentFilter)
-    }
-    
-    if (affectedVersionFilter !== 'All') {
-      bugs = bugs.filter(bug => bug.affectedVersion === affectedVersionFilter)
-    }
+    const bugs = sampleData.bugs.filter(
+      bug => bug.environment === environmentFilter && bug.affectedVersion === affectedVersionFilter
+    )
     
     return sortBugs(bugs, sortBy)
   }, [environmentFilter, affectedVersionFilter, sortBy])
@@ -60,10 +78,12 @@ function App() {
           <EnvironmentFilter
             value={environmentFilter}
             onChange={setEnvironmentFilter}
+            options={environmentOptions}
           />
           <AffectedVersionFilter
             value={affectedVersionFilter}
             onChange={setAffectedVersionFilter}
+            options={affectedVersionOptions}
           />
           <PrioritySort
             value={sortBy}
